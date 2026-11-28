@@ -1,0 +1,78 @@
+#include <stdio.h>
+
+int main()
+{
+    int id, temp, watchdog;
+    float voltage;
+
+    int count = 0;
+    int critical = 0;
+    int amber = 0;
+    int nominal = 0;
+    int rejected = 0;
+    int consecutive = 0;
+
+    while (count < 100)
+    {
+        printf("Enter ID: ");
+        scanf("%d", &id);
+
+        if (id == -9999)
+            break;
+
+        printf("Enter temperature, voltage, watchdog: ");
+        scanf("%d %f %d", &temp, &voltage, &watchdog);
+
+        if (temp < 0 || voltage < -1 || watchdog < 0 || watchdog > 1)
+        {
+            rejected++;
+            printf("Invalid record\n");
+            continue;
+        }
+
+        count++;
+
+        if (temp >= 80 || (voltage != -1 && voltage < 3.0)
+                         || watchdog == 1)
+        {
+            critical++;
+            consecutive++;
+            printf("Critical\n");
+        }
+        else if (temp >= 70 ||
+                 (voltage != -1 && voltage < 3.3))
+        {
+            amber++;
+            consecutive = 0;
+            printf("Amber\n");
+        }
+        else if (voltage == -1)
+        {
+            rejected++;
+            count--;
+            consecutive = 0;
+            printf("Missing voltage - not nominal\n");
+            continue;
+        }
+        else
+        {
+            nominal++;
+            consecutive = 0;
+            printf("Nominal\n");
+        }
+
+        if (consecutive == 3)
+        {
+            printf("Stopping after 3 critical frames\n");
+            break;
+        }
+    }
+
+    printf("\nValid records: %d\n", count);
+    printf("Critical: %d\n", critical);
+    printf("Amber: %d\n", amber);
+    printf("Nominal: %d\n", nominal);
+    printf("Rejected: %d\n", rejected);
+
+    return 0;
+}
