@@ -1,0 +1,68 @@
+#include <stdio.h>
+#include <limits.h>
+
+int isPrime(int n, int *tests)
+{
+    if (n < 2)
+        return 0;
+
+    for (int d = 2; d <= n / d; d++)
+    {
+        if (*tests >= 1000)
+            return -1;
+
+        (*tests)++;
+
+        if (n % d == 0)
+            return 0;
+    }
+
+    return 1;
+}
+
+int main()
+{
+    int lo, hi, tests = 0;
+    int found = 0;
+
+    printf("Enter lower and upper limits: ");
+    scanf("%d %d", &lo, &hi);
+
+    if (lo > hi)
+    {
+        printf("Invalid limits\n");
+        return 0;
+    }
+
+    int n = lo;
+
+    while (1)
+    {
+        int result = isPrime(n, &tests);
+
+        if (result == -1)
+        {
+            printf("1000 test budget exceeded\n");
+            break;
+        }
+
+        if (result == 1)
+        {
+            printf("Smallest prime = %d\n", n);
+            found = 1;
+            break;
+        }
+
+        if (n == hi)
+            break;
+
+        n++;
+    }
+
+    if (!found && tests <= 1000)
+        printf("No prime number found\n");
+
+    printf("Divisor tests = %d\n", tests);
+
+    return 0;
+}
